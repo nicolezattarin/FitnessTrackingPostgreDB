@@ -1,4 +1,4 @@
-# 🏋️ Fitness Tracking App – PostgreSQL Schema
+# Fitness Tracking App 
 
 A normalized, production-ready PostgreSQL schema for a B2C fitness platform connecting trainers and clients.
 
@@ -45,6 +45,10 @@ EOF
 psql -d fitness_tracker
 
 ```
+
+## Queries
+Sample queries can be found in the `src/queries.sql` file.
+
 
 
 ## Entity-Relationship schema
