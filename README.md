@@ -1,4 +1,4 @@
-# 🏋️‍♀️ Fitness Tracking App – PostgreSQL Schema
+# 🏋️ Fitness Tracking App – PostgreSQL Schema
 
 A normalized, production-ready PostgreSQL schema for a B2C fitness platform connecting trainers and clients.
 
@@ -9,13 +9,43 @@ A normalized, production-ready PostgreSQL schema for a B2C fitness platform conn
 - Client progress logs
 - Integrated payments system
 
-## ER Diagram
-![ER Diagram](./diagrams/er_diagram.png)
+## Overview
+This database powers a fitness platform that allows:
+
+- Trainers to manage clients
+- Clients to book training sessions
+- Workouts and exercises to be stored as templates
+- Client progress to be logged over time
+- Payments to be collected for completed sessions
+
+
 
 ## Quick Setup
+
+1. Install PostgreSQL (if not already installed).
+
+2. Create a new database:
 ```bash
-psql -U postgres -f schema/fitness_tracker_schema.sql
+psql -d postgres -c "DROP DATABASE IF EXISTS fitness_tracker;"
+psql -d postgres -c "CREATE DATABASE fitness_tracker;"
+psql -d fitness_tracker -f src/fitness_tracker_schema.sql
+
 ```
+
+3. Populate initial data (optional):
+```bash
+psql -d fitness_tracker -v ON_ERROR_STOP=1 <<EOF
+SET search_path TO fitness_tracker_schema;
+\i src/sample_data.sql
+EOF
+```
+
+4. Activate the schema in your psql session:
+```sql
+psql -d fitness_tracker
+
+```
+
 
 ## Entity-Relationship schema
 
