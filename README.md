@@ -18,6 +18,104 @@ psql -U postgres -f schema/fitness_tracker_schema.sql
 ```
 
 ## Entity-Relationship schema
+erDiagram
+
+    USERS {
+        int     user_id PK
+        string  full_name
+        string  email
+        string  password_hash
+        string  role
+        string  gender
+        date    date_of_birth
+        datetime created_at
+    }
+
+    TRAINERS {
+        int     trainer_id PK, FK
+        string  bio
+        int     experience_years
+        string  specialization
+        numeric hourly_rate
+    }
+
+    CLIENTS {
+        int     client_id PK, FK
+        string  goal
+        int     height_cm
+        int     weight_kg
+        date    membership_start
+    }
+
+    SESSIONS {
+        int     session_id PK
+        int     trainer_id FK
+        int     client_id FK
+        datetime session_date
+        int     duration_minutes
+        string  status
+        string  notes
+        int     rating
+    }
+
+    WORKOUTS {
+        int     workout_id PK
+        int     created_by FK
+        string  title
+        string  description
+        string  difficulty
+        int     duration_minutes
+    }
+
+    EXERCISES {
+        int     exercise_id PK
+        string  name
+        string  muscle_group
+        string  equipment
+        string  instructions
+    }
+
+    WORKOUT_EXERCISES {
+        int     workout_id PK, FK
+        int     exercise_id PK, FK
+        int     sets
+        int     reps
+        int     rest_seconds
+    }
+
+    PROGRESS_LOGS {
+        int     log_id PK
+        int     client_id FK
+        date    date
+        numeric weight_kg
+        numeric body_fat_percent
+        string  notes
+    }
+
+    PAYMENTS {
+        int     payment_id PK
+        int     session_id FK
+        int     client_id FK
+        numeric amount
+        datetime payment_date
+        string  status
+    }
+
+    USERS ||--|| TRAINERS : "is trainer"
+    USERS ||--|| CLIENTS  : "is client"
+
+    TRAINERS ||--o{ SESSIONS : "conducts"
+    CLIENTS  ||--o{ SESSIONS : "attends"
+
+    TRAINERS ||--o{ WORKOUTS : "creates"
+
+    WORKOUTS ||--o{ WORKOUT_EXERCISES : "contains"
+    EXERCISES ||--o{ WORKOUT_EXERCISES : "used in"
+
+    CLIENTS ||--o{ PROGRESS_LOGS : "has"
+
+    SESSIONS ||--o| PAYMENTS : "billed by"
+    CLIENTS  ||--o{ PAYMENTS : "pays"
 
 
 ### Users Table 
