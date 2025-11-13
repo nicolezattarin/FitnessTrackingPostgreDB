@@ -21,88 +21,105 @@ psql -U postgres -f schema/fitness_tracker_schema.sql
 
 
 ```mermaid
-erDiagram
+ erDiagram
+
     USERS {
-        SERIAL user_id PK
-        VARCHAR full_name
-        VARCHAR email UNIQUE
-        TEXT password_hash
-        ENUM role
-        VARCHAR gender
-        DATE date_of_birth
-        TIMESTAMP created_at
-    }
-    TRAINERS {
-        INT trainer_id PK
-        TEXT bio
-        INT experience_years
-        VARCHAR specialization
-        NUMERIC hourly_rate
-    }
-    CLIENTS {
-        INT client_id PK
-        VARCHAR goal
-        INT height_cm
-        INT weight_kg
-        DATE membership_start
-    }
-    SESSIONS {
-        SERIAL session_id PK
-        INT trainer_id FK
-        INT client_id FK
-        TIMESTAMP session_date
-        INT duration_minutes
-        ENUM status
-        TEXT notes
-        INT rating
-    }
-    WORKOUTS {
-        SERIAL workout_id PK
-        INT created_by FK
-        VARCHAR title
-        TEXT description
-        ENUM difficulty
-        INT duration_minutes
-    }
-    EXERCISES {
-        SERIAL exercise_id PK
-        VARCHAR name
-        VARCHAR muscle_group
-        VARCHAR equipment
-        TEXT instructions
-    }
-    WORKOUT_EXERCISES {
-        INT workout_id PK FK
-        INT exercise_id PK FK
-        INT sets
-        INT reps
-        INT rest_seconds
-    }
-    PROGRESS_LOGS {
-        SERIAL log_id PK
-        INT client_id FK
-        DATE date
-        NUMERIC weight_kg
-        NUMERIC body_fat_percent
-        TEXT notes
-    }
-    PAYMENTS {
-        SERIAL payment_id PK
-        INT session_id FK
-        INT client_id FK
-        NUMERIC amount
-        TIMESTAMP payment_date
-        ENUM status
+        int user_id PK
+        string full_name
+        string email
+        string password_hash
+        string role
+        string gender
+        date date_of_birth
+        datetime created_at
     }
 
-    USERS ||--|| TRAINERS : "1:1"
-    USERS ||--|| CLIENTS : "1:1"
-    TRAINERS ||--o{ SESSIONS : "1:N"
-    CLIENTS ||--o{ SESSIONS : "1:N"
-    WORKOUTS ||--o{ WORKOUT_EXERCISES : "1:N"
-    EXERCISES ||--o{ WORKOUT_EXERCISES : "1:N"
-    CLIENTS ||--o{ PROGRESS_LOGS : "1:N"
-    SESSIONS ||--|| PAYMENTS : "1:1"
+    TRAINERS {
+        int trainer_id PK, FK
+        string bio
+        int experience_years
+        string specialization
+        numeric hourly_rate
+    }
+
+    CLIENTS {
+        int client_id PK, FK
+        string goal
+        int height_cm
+        int weight_kg
+        date membership_start
+    }
+
+    SESSIONS {
+        int session_id PK
+        int trainer_id FK
+        int client_id FK
+        datetime session_date
+        int duration_minutes
+        string status
+        string notes
+        int rating
+    }
+
+    WORKOUTS {
+        int workout_id PK
+        int created_by FK
+        string title
+        string description
+        string difficulty
+        int duration_minutes
+    }
+
+    EXERCISES {
+        int exercise_id PK
+        string name
+        string muscle_group
+        string equipment
+        string instructions
+    }
+
+    WORKOUT_EXERCISES {
+        int workout_id PK, FK
+        int exercise_id PK, FK
+        int sets
+        int reps
+        int rest_seconds
+    }
+
+    PROGRESS_LOGS {
+        int log_id PK
+        int client_id FK
+        date date
+        numeric weight_kg
+        numeric body_fat_percent
+        string notes
+    }
+
+    PAYMENTS {
+        int payment_id PK
+        int session_id FK
+        int client_id FK
+        numeric amount
+        datetime payment_date
+        string status
+    }
+
+    USERS ||--|| TRAINERS : "is trainer"
+    USERS ||--|| CLIENTS : "is client"
+
+    TRAINERS ||--o{ SESSIONS : "conducts"
+    CLIENTS ||--o{ SESSIONS : "attends"
+
+    TRAINERS ||--o{ WORKOUTS : "creates"
+
+    WORKOUTS ||--o{ WORKOUT_EXERCISES : "contains"
+    EXERCISES ||--o{ WORKOUT_EXERCISES : "used in"
+
+    CLIENTS ||--o{ PROGRESS_LOGS : "has"
+
+    SESSIONS ||--o{ PAYMENTS : "billed"
+    CLIENTS ||--o{ PAYMENTS : "pays"
+
 ```
 
 ### Users Table 
