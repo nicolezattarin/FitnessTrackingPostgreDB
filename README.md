@@ -1,6 +1,24 @@
+# 🏋️‍♀️ Fitness Tracking App – PostgreSQL Schema
 
+A normalized, production-ready PostgreSQL schema for a B2C fitness platform connecting trainers and clients.
+
+## Features
+- Role-based users (trainer/client/admin)
+- Trainer–client session tracking
+- Workout and exercise templates
+- Client progress logs
+- Integrated payments system
+
+## ER Diagram
+![ER Diagram](./diagrams/er_diagram.png)
+
+## Quick Setup
+```bash
+psql -U postgres -f schema/fitness_tracker_schema.sql
+```
 
 ## Entity-Relationship schema
+
 
 ### Users Table 
 All system users, with a role-based model for trainers, clients, and admins.
