@@ -1,4 +1,8 @@
-# Fitness Tracking App 
+<p align="center">
+  <img src="assets/cover.png" alt="Cover: gym weights next to a database and its tables" width="100%" />
+</p>
+
+# Fitness Tracking Database
 
 A normalized, production-ready PostgreSQL schema for a B2C fitness platform connecting trainers and clients.
 
@@ -29,7 +33,6 @@ This database powers a fitness platform that allows:
 psql -d postgres -c "DROP DATABASE IF EXISTS fitness_tracker;"
 psql -d postgres -c "CREATE DATABASE fitness_tracker;"
 psql -d fitness_tracker -f src/fitness_tracker_schema.sql
-
 ```
 
 3. Populate initial data (optional):
@@ -40,10 +43,12 @@ SET search_path TO fitness_tracker_schema;
 EOF
 ```
 
-4. Activate the schema in your psql session:
-```sql
+4. Open a psql session and activate the schema:
+```bash
 psql -d fitness_tracker
-
+```
+```sql
+SET search_path TO fitness_tracker_schema;
 ```
 
 ## Queries
