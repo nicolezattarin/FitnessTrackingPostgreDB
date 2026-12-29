@@ -4,38 +4,33 @@
 
 # Fitness Tracking Database
 
-A normalized, production-ready PostgreSQL schema for a B2C fitness platform connecting trainers and clients.
+A PostgreSQL database for a fitness platform that connects trainers and clients. It covers:
 
-## Features
-- Role-based users (trainer/client/admin)
-- Trainer–client session tracking
-- Workout and exercise templates
-- Client progress logs
-- Integrated payments system
+- users with different roles: trainers, clients and admins;
+- training sessions between trainers and clients;
+- templates for workouts and exercises;
+- the progress of each client over time;
+- payments for the sessions.
 
-## Overview
-This database powers a fitness platform that allows:
+## Getting started
 
-- Trainers to manage clients
-- Clients to book training sessions
-- Workouts and exercises to be stored as templates
-- Client progress to be logged over time
-- Payments to be collected for completed sessions
+You need PostgreSQL 16 or later.
 
+> [!WARNING]
+> The first command deletes any existing database named `fitness_tracker`.
 
+**1. Create the database:**
 
-## Quick Setup
-
-1. Install PostgreSQL (if not already installed).
-
-2. Create a new database:
 ```bash
+git clone https://github.com/nicolezattarin/FitnessTrackingPostgreDB.git
+cd FitnessTrackingPostgreDB
 psql -d postgres -c "DROP DATABASE IF EXISTS fitness_tracker;"
 psql -d postgres -c "CREATE DATABASE fitness_tracker;"
 psql -d fitness_tracker -f src/fitness_tracker_schema.sql
 ```
 
-3. Populate initial data (optional):
+**2. Add the example data (optional):**
+
 ```bash
 psql -d fitness_tracker -v ON_ERROR_STOP=1 <<EOF
 SET search_path TO fitness_tracker_schema;
@@ -43,21 +38,19 @@ SET search_path TO fitness_tracker_schema;
 EOF
 ```
 
-4. Open a psql session and activate the schema:
+**3. Open the database and select the schema:**
+
 ```bash
 psql -d fitness_tracker
 ```
+
 ```sql
 SET search_path TO fitness_tracker_schema;
 ```
 
-## Queries
-Sample queries can be found in the `src/queries.sql` file.
+You can now try the example queries in [`src/queries.sql`](src/queries.sql). [`SQLCHeatSheet.md`](SQLCHeatSheet.md) is a short guide to SQL.
 
-
-
-## Entity-Relationship schema
-
+## Entity-relationship schema
 
 ```mermaid
  erDiagram
@@ -161,128 +154,149 @@ Sample queries can be found in the `src/queries.sql` file.
 
 ```
 
-### Users Table 
-All system users, with a role-based model for trainers, clients, and admins.
+### Relationships
 
-| Column        | Type                             | Constraints               | Description            |
-| ------------- | -------------------------------- | ------------------------- | ---------------------- |
-| user_id       | SERIAL                           | PK                        | Unique user identifier |
-| full_name     | VARCHAR(100)                     | NOT NULL                  | User’s full name       |
-| email         | VARCHAR(100)                     | UNIQUE NOT NULL           | Login email            |
-| password_hash | TEXT                             | NOT NULL                  | Hashed password        |
-| role          | ENUM('trainer','client','admin') | NOT NULL                  | User role              |
-| gender        | VARCHAR(10)                      | NULL                      | Gender                 |
-| date_of_birth | DATE                             | NULL                      | Optional birthdate     |
-| created_at    | TIMESTAMP                        | DEFAULT CURRENT_TIMESTAMP | Account creation time  |
+| Relationship | Type | Description |
+| --- | --- | --- |
+| `users` → `trainers` | 1:1 | Each trainer is a user |
+| `users` → `clients` | 1:1 | Each client is a user |
+| `trainers` ↔ `clients`, through `sessions` | M:N | Trainers have many clients, and clients can have many trainers |
+| `trainers` → `workouts` | 1:N | Trainers create workouts |
+| `workouts` ↔ `exercises`, through `workout_exercises` | M:N | A workout has many exercises, and an exercise can be in many workouts |
+| `clients` → `progress_logs` | 1:N | Each client has many entries |
+| `sessions` → `payments` | 1:N | A session can have more than one payment |
+| `clients` → `payments` | 1:N | Each client can make many payments |
 
-### Trainers Table
-Details specific to users with the trainer role.
+## Tables
 
-| Column           | Type         | Constraints                   | Description         |
-| ---------------- | ------------ | ----------------------------- | ------------------- |
-| trainer_id       | INT          | PK, FK → users.user_id        | Trainer reference   |
-| bio              | TEXT         | NULL                          | Trainer biography   |
-| experience_years | INT          | CHECK (experience_years >= 0) | Experience in years |
-| specialization   | VARCHAR(100) | NULL                          | e.g. Strength, Yoga |
-| hourly_rate      | NUMERIC(6,2) | NULL                          | Hourly charge       |
+Open a table to see its columns.
 
+<details>
+<summary><code>users</code>: All the users of the platform: trainers, clients and admins.</summary>
 
-### Clients Table
-Details specific to users with the client role.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `user_id` | SERIAL | PK | Unique user identifier |
+| `full_name` | VARCHAR(100) | NOT NULL | Full name |
+| `email` | VARCHAR(100) | NOT NULL, UNIQUE | Login email |
+| `password_hash` | TEXT | NOT NULL | Hashed password |
+| `role` | ENUM('trainer','client','admin') | NOT NULL | User role |
+| `gender` | VARCHAR(10) |  | Gender |
+| `date_of_birth` | DATE |  | Optional birthdate |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Account creation time |
 
-| Column           | Type         | Constraints            | Description      |
-| ---------------- | ------------ | ---------------------- | ---------------- |
-| client_id        | INT          | PK, FK → users.user_id | Client reference |
-| goal             | VARCHAR(100) | NULL                   | Fitness goal     |
-| height_cm        | INT          | NULL                   | Height           |
-| weight_kg        | INT          | NULL                   | Weight           |
-| membership_start | DATE         | DEFAULT CURRENT_DATE   | Join date        |
+</details>
 
+<details>
+<summary><code>trainers</code>: Details of the users who are trainers.</summary>
 
-### Sessions Table
-Records scheduled and completed training sessions.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `trainer_id` | INT | PK, FK → users.user_id | Trainer reference |
+| `bio` | TEXT |  | Trainer biography |
+| `experience_years` | INT | CHECK (experience_years >= 0) | Experience in years |
+| `specialization` | VARCHAR(100) |  | e.g. Strength, Yoga |
+| `hourly_rate` | NUMERIC(6,2) |  | Hourly charge |
 
+</details>
 
-| Column           | Type                                      | Constraints                    | Description        |
-| ---------------- | ----------------------------------------- | ------------------------------ | ------------------ |
-| session_id       | SERIAL                                    | PK                             | Session ID         |
-| trainer_id       | INT                                       | FK → trainers.trainer_id       | Assigned trainer   |
-| client_id        | INT                                       | FK → clients.client_id         | Attending client   |
-| session_date     | TIMESTAMP                                 | NOT NULL                       | Scheduled datetime |
-| duration_minutes | INT                                       | CHECK (duration_minutes > 0)   | Duration           |
-| status           | ENUM('scheduled','completed','cancelled') | DEFAULT 'scheduled'            | Session state      |
-| notes            | TEXT                                      | NULL                           | Optional notes     |
-| rating           | INT                                       | CHECK (rating BETWEEN 1 AND 5) | Client rating      |
+<details>
+<summary><code>clients</code>: Details of the users who are clients.</summary>
 
-### Workouts Table
-Predefined workout templates authored by trainers.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `client_id` | INT | PK, FK → users.user_id | Client reference |
+| `goal` | VARCHAR(100) |  | Fitness goal |
+| `height_cm` | INT |  | Height |
+| `weight_kg` | INT |  | Weight |
+| `membership_start` | DATE | NOT NULL, DEFAULT CURRENT_DATE | Join date |
 
-| Column           | Type                                       | Constraints              | Description      |
-| ---------------- | ------------------------------------------ | ------------------------ | ---------------- |
-| workout_id       | SERIAL                                     | PK                       | Workout ID       |
-| created_by       | INT                                        | FK → trainers.trainer_id | Creator trainer  |
-| title            | VARCHAR(100)                               | NOT NULL                 | Workout title    |
-| description      | TEXT                                       | NULL                     | Description      |
-| difficulty       | ENUM('beginner','intermediate','advanced') | NULL                     | Difficulty level |
-| duration_minutes | INT                                        | NULL                     | Typical length   |
+</details>
 
+<details>
+<summary><code>sessions</code>: Training sessions, both planned and completed.</summary>
 
-### Exercises Table
-Exercise library for workouts.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `session_id` | SERIAL | PK | Session ID |
+| `trainer_id` | INT | FK → trainers.trainer_id | Assigned trainer |
+| `client_id` | INT | FK → clients.client_id | Attending client |
+| `session_date` | TIMESTAMP | NOT NULL | Scheduled datetime |
+| `duration_minutes` | INT | NOT NULL, CHECK (duration_minutes > 0) | Duration |
+| `status` | ENUM('scheduled','completed','cancelled') | NOT NULL, DEFAULT 'scheduled' | Session state |
+| `notes` | TEXT |  | Optional notes |
+| `rating` | INT | CHECK (rating BETWEEN 1 AND 5) | Client rating |
 
-| Column       | Type         | Constraints | Description      |
-| ------------ | ------------ | ----------- | ---------------- |
-| exercise_id  | SERIAL       | PK          | Exercise ID      |
-| name         | VARCHAR(100) | NOT NULL    | Exercise name    |
-| muscle_group | VARCHAR(50)  | NULL        | Target muscle    |
-| equipment    | VARCHAR(100) | NULL        | Needed equipment |
-| instructions | TEXT         | NULL        | Exercise details |
+</details>
 
-### Workout_Exercises Table
-Associative table linking workouts to exercises (many-to-many).
+<details>
+<summary><code>workouts</code>: Workout templates created by trainers.</summary>
 
-| Column       | Type | Constraints                    | Description    |
-| ------------ | ---- | ------------------------------ | -------------- |
-| workout_id   | INT  | PK, FK → workouts.workout_id   | Workout        |
-| exercise_id  | INT  | PK, FK → exercises.exercise_id | Exercise       |
-| sets         | INT  | CHECK (sets > 0)               | Number of sets |
-| reps         | INT  | CHECK (reps > 0)               | Number of reps |
-| rest_seconds | INT  | CHECK (rest_seconds >= 0)      | Rest time      |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `workout_id` | SERIAL | PK | Workout ID |
+| `created_by` | INT | FK → trainers.trainer_id | Creator trainer |
+| `title` | VARCHAR(100) | NOT NULL | Workout title |
+| `description` | TEXT |  | Description |
+| `difficulty` | ENUM('beginner','intermediate','advanced') |  | Difficulty level |
+| `duration_minutes` | INT |  | Typical length |
 
+</details>
 
-### Progress_Logs Table
-Tracks client progress over time.
+<details>
+<summary><code>exercises</code>: Library of exercises.</summary>
 
-| Column           | Type         | Constraints            | Description      |
-| ---------------- | ------------ | ---------------------- | ---------------- |
-| log_id           | SERIAL       | PK                     | Log ID           |
-| client_id        | INT          | FK → clients.client_id | Client reference |
-| date             | DATE         | DEFAULT CURRENT_DATE   | Record date      |
-| weight_kg        | NUMERIC(5,2) | NULL                   | Current weight   |
-| body_fat_percent | NUMERIC(5,2) | NULL                   | Body fat         |
-| notes            | TEXT         | NULL                   | Optional notes   |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `exercise_id` | SERIAL | PK | Exercise ID |
+| `name` | VARCHAR(100) | NOT NULL | Exercise name |
+| `muscle_group` | VARCHAR(50) |  | Target muscle |
+| `equipment` | VARCHAR(100) |  | Needed equipment |
+| `instructions` | TEXT |  | Exercise details |
 
-### Payments Table
-Records payments made by clients for sessions or memberships.
+</details>
 
-| Column       | Type                                 | Constraints                  | Description     |
-| ------------ | ------------------------------------ | ---------------------------- | --------------- |
-| payment_id   | SERIAL                               | PK                           | Payment ID      |
-| session_id   | INT                                  | FK → sessions.session_id     | Related session |
-| client_id    | INT                                  | FK → clients.client_id       | Payer           |
-| amount       | NUMERIC(8,2)                         | NOT NULL CHECK (amount >= 0) | Amount paid     |
-| payment_date | TIMESTAMP                            | DEFAULT CURRENT_TIMESTAMP    | Date paid       |
-| status       | ENUM('pending','completed','failed') | DEFAULT 'pending'            | Payment status  |
+<details>
+<summary><code>workout_exercises</code>: Links workouts and exercises (many to many).</summary>
 
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `workout_id` | INT | PK, FK → workouts.workout_id | Workout |
+| `exercise_id` | INT | PK, FK → exercises.exercise_id | Exercise |
+| `sets` | INT | NOT NULL, CHECK (sets > 0) | Number of sets |
+| `reps` | INT | NOT NULL, CHECK (reps > 0) | Number of reps |
+| `rest_seconds` | INT | NOT NULL, CHECK (rest_seconds >= 0) | Rest time |
 
-## Relationships
-| Relationship                                 | Type | Description                   |
-| -------------------------------------------- | ---- | ----------------------------- |
-| users → trainers                             | 1:1  | Each trainer is a user        |
-| users → clients                              | 1:1  | Each client is a user         |
-| trainers ↔ clients (via sessions)            | M:N  | Trainers have many clients    |
-| workouts ↔ exercises (via workout_exercises) | M:N  | Many-to-many                  |
-| clients → progress_logs                      | 1:N  | Each client logs many entries |
-| sessions → payments                          | 1:1  | One payment per session       |
+</details>
 
+<details>
+<summary><code>progress_logs</code>: Progress of the clients over time.</summary>
 
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `log_id` | SERIAL | PK | Log ID |
+| `client_id` | INT | NOT NULL, FK → clients.client_id | Client reference |
+| `date` | DATE | NOT NULL, DEFAULT CURRENT_DATE | Record date |
+| `weight_kg` | NUMERIC(5,2) |  | Current weight |
+| `body_fat_percent` | NUMERIC(5,2) |  | Body fat |
+| `notes` | TEXT |  | Optional notes |
+
+</details>
+
+<details>
+<summary><code>payments</code>: Payments made by the clients.</summary>
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `payment_id` | SERIAL | PK | Payment ID |
+| `session_id` | INT | FK → sessions.session_id | Related session |
+| `client_id` | INT | FK → clients.client_id | Payer |
+| `amount` | NUMERIC(8,2) | NOT NULL, CHECK (amount >= 0) | Amount paid |
+| `payment_date` | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Date paid |
+| `status` | ENUM('pending','completed','failed') | NOT NULL, DEFAULT 'pending' | Payment status |
+
+</details>
+
+## License
+
+Released under the [MIT License](LICENSE).
