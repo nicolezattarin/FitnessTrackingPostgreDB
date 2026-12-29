@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Cover: gym weights next to a database and its tables" width="100%" />
+  <img src="assets/cover.png" alt="Diagram of nine database tables connected by their foreign keys" width="100%" />
 </p>
 
 # Fitness Tracking Database
